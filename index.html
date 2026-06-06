@@ -1,0 +1,1390 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Grafix Studios — Design That Transforms</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;600;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<style>
+/* ════════════════════════════════════
+   SHARED VARIABLES & RESET
+════════════════════════════════════ */
+:root{
+  --blue:#5B7EC9; --blue-dark:#3d62b0; --blue-light:#7a9bd6; --blue-pale:#e8eefc;
+  --green:#8FD44B; --green-dark:#6db52e;
+  --white:#fff; --off-white:#f7f9ff; --dark:#1a1f2e; --dark-mid:#2c3350;
+  --gray:#8892a4; --gray-light:#dde3f0;
+  --shadow:0 8px 40px rgba(91,126,201,0.18);
+  --shadow-strong:0 16px 60px rgba(91,126,201,0.28);
+  --radius:18px; --radius-sm:10px;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+
+/* ════════════════════════════════════
+   PAGE VIEWS — only one visible at a time
+════════════════════════════════════ */
+#sitePage, #dashPage, #loginPage { display:none; }
+#sitePage.active, #dashPage.active, #loginPage.active { display:block; }
+body{ font-family:'DM Sans',sans-serif; background:var(--off-white); color:var(--dark); overflow-x:hidden; }
+
+/* ════════════════════════════════════
+   SITE — NOISE OVERLAY
+════════════════════════════════════ */
+#sitePage::before{
+  content:''; position:fixed; inset:0;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
+  pointer-events:none; z-index:1000; opacity:.4;
+}
+
+/* ════════════════════════════════════
+   SITE — NAV
+════════════════════════════════════ */
+#siteNav{
+  position:fixed; top:0; left:0; right:0; z-index:900;
+  padding:18px 40px;
+  display:flex; align-items:center; justify-content:space-between;
+  background:rgba(247,249,255,0.85); backdrop-filter:blur(20px);
+  border-bottom:1px solid rgba(91,126,201,0.12);
+  transition:all 0.3s;
+}
+#siteNav.scrolled{ padding:12px 40px; box-shadow:0 4px 30px rgba(91,126,201,0.12); }
+.nav-logo{ display:flex; align-items:center; gap:10px; text-decoration:none; }
+.nav-logo-mark{
+  width:44px; height:44px; background:var(--blue); border-radius:12px;
+  display:flex; align-items:center; justify-content:center; position:relative; overflow:hidden;
+}
+.nav-logo-mark .logo-g{ font-family:'Caveat',cursive; font-size:22px; font-weight:700; color:white; }
+.nav-logo-mark .logo-dot{
+  position:absolute; bottom:4px; right:4px; width:8px; height:8px;
+  background:var(--green); border-radius:50%; animation:pulse-dot 2s infinite;
+}
+@keyframes pulse-dot{ 0%,100%{transform:scale(1);opacity:1} 50%{transform:scale(1.4);opacity:.7} }
+.nav-logo-text{ display:flex; flex-direction:column; line-height:1; }
+.nav-logo-text .n1{ font-family:'Caveat',cursive; font-size:18px; font-weight:700; color:var(--blue); letter-spacing:2px; }
+.nav-logo-text .n2{ font-size:9px; font-weight:600; color:var(--green); letter-spacing:4px; text-transform:uppercase; }
+.nav-links{ display:flex; align-items:center; gap:32px; }
+.nav-links a{ text-decoration:none; color:var(--dark); font-size:14px; font-weight:500; position:relative; transition:color .2s; }
+.nav-links a::after{ content:''; position:absolute; bottom:-4px; left:0; right:0; height:2px; background:var(--green); border-radius:2px; transform:scaleX(0); transition:transform .2s; }
+.nav-links a:hover{ color:var(--blue); }
+.nav-links a:hover::after{ transform:scaleX(1); }
+.nav-cta{ background:var(--blue)!important; color:white!important; padding:10px 22px; border-radius:50px; font-weight:600!important; box-shadow:0 4px 15px rgba(91,126,201,.3); }
+.nav-cta::after{ display:none!important; }
+.nav-cta:hover{ background:var(--blue-dark)!important; transform:translateY(-1px); }
+.nav-hamburger{ display:none; flex-direction:column; gap:5px; cursor:pointer; padding:4px; }
+.nav-hamburger span{ display:block; width:24px; height:2px; background:var(--dark); border-radius:2px; }
+
+/* ════════════════════════════════════
+   SITE — MOBILE MENU
+════════════════════════════════════ */
+.mobile-menu{
+  display:none; position:fixed; inset:0; z-index:850;
+  background:rgba(247,249,255,.97); backdrop-filter:blur(20px);
+  flex-direction:column; align-items:center; justify-content:center; gap:32px;
+}
+.mobile-menu.open{ display:flex; }
+.mobile-menu a{ font-family:'Caveat',cursive; font-size:36px; font-weight:700; color:var(--dark); text-decoration:none; }
+.mobile-menu a:hover{ color:var(--blue); }
+.mobile-close{
+  position:absolute; top:24px; right:24px; width:44px; height:44px;
+  border-radius:50%; background:var(--blue); color:white; border:none;
+  font-size:20px; cursor:pointer; display:flex; align-items:center; justify-content:center;
+}
+
+/* ════════════════════════════════════
+   SITE — HERO
+════════════════════════════════════ */
+#hero{
+  min-height:100vh;
+  background:linear-gradient(135deg,#e8eefc 0%,#d4e0f8 40%,#c5d5f4 100%);
+  display:flex; align-items:center; justify-content:center;
+  position:relative; overflow:hidden; padding-top:80px;
+}
+.hero-bg-shapes{ position:absolute; inset:0; pointer-events:none; }
+.hero-shape{ position:absolute; border-radius:50%; background:radial-gradient(circle,rgba(91,126,201,.15),transparent 70%); }
+.hero-shape-1{ width:600px; height:600px; top:-100px; right:-150px; animation:float1 8s ease-in-out infinite; }
+.hero-shape-2{ width:400px; height:400px; bottom:-80px; left:-100px; background:radial-gradient(circle,rgba(143,212,75,.12),transparent 70%); animation:float2 10s ease-in-out infinite; }
+.hero-shape-3{ width:200px; height:200px; top:40%; left:10%; animation:float3 6s ease-in-out infinite; }
+@keyframes float1{ 0%,100%{transform:translate(0,0) scale(1)} 50%{transform:translate(30px,-20px) scale(1.05)} }
+@keyframes float2{ 0%,100%{transform:translate(0,0)} 50%{transform:translate(-20px,30px)} }
+@keyframes float3{ 0%,100%{transform:translate(0,0)} 50%{transform:translate(15px,-25px)} }
+.hero-content{
+  max-width:1200px; width:100%; padding:0 40px;
+  display:grid; grid-template-columns:1fr 1fr; gap:80px; align-items:center;
+  position:relative; z-index:2;
+}
+.hero-badge{
+  display:inline-flex; align-items:center; gap:8px;
+  background:white; border-radius:50px; padding:8px 16px; margin-bottom:28px;
+  box-shadow:0 4px 20px rgba(91,126,201,.15); font-size:13px; font-weight:500; color:var(--blue);
+  animation:fadeInDown .8s ease both;
+}
+.hero-badge .dot{ width:8px; height:8px; background:var(--green); border-radius:50%; animation:pulse-dot 2s infinite; }
+.hero-title{
+  font-family:'Caveat',cursive; font-size:clamp(52px,7vw,86px);
+  font-weight:700; line-height:1.05; color:var(--dark); margin-bottom:24px;
+  animation:fadeInUp .8s ease .1s both;
+}
+.hero-title .accent{ color:var(--blue); }
+.hero-title .green{ color:var(--green-dark); }
+.hero-sub{ font-size:17px; line-height:1.7; color:var(--gray); max-width:480px; margin-bottom:40px; animation:fadeInUp .8s ease .2s both; }
+.hero-actions{ display:flex; gap:16px; flex-wrap:wrap; animation:fadeInUp .8s ease .3s both; }
+.btn-primary{
+  background:var(--blue); color:white; padding:16px 32px; border-radius:50px;
+  font-size:15px; font-weight:600; text-decoration:none;
+  display:inline-flex; align-items:center; gap:8px;
+  box-shadow:0 6px 24px rgba(91,126,201,.35); transition:all .25s; position:relative; overflow:hidden;
+}
+.btn-primary::after{ content:''; position:absolute; inset:0; background:linear-gradient(45deg,transparent 40%,rgba(255,255,255,.15) 60%,transparent 80%); transform:translateX(-100%); transition:transform .4s; }
+.btn-primary:hover::after{ transform:translateX(100%); }
+.btn-primary:hover{ transform:translateY(-2px); box-shadow:0 10px 30px rgba(91,126,201,.4); background:var(--blue-dark); }
+.btn-secondary{
+  background:white; color:var(--blue); padding:16px 32px; border-radius:50px;
+  font-size:15px; font-weight:600; text-decoration:none;
+  display:inline-flex; align-items:center; gap:8px;
+  border:2px solid var(--blue-light); transition:all .25s;
+}
+.btn-secondary:hover{ background:var(--blue-pale); transform:translateY(-2px); border-color:var(--blue); }
+
+/* ── ANIMATED LOGO ── */
+.hero-visual{ display:flex; align-items:center; justify-content:center; animation:fadeInRight .9s ease .2s both; }
+.logo-animation-wrap{ width:320px; height:320px; position:relative; }
+.logo-circle{
+  width:100%; height:100%; border-radius:50%; background:var(--blue);
+  display:flex; align-items:center; justify-content:center; flex-direction:column;
+  box-shadow:0 20px 60px rgba(91,126,201,.4),0 0 0 20px rgba(91,126,201,.08),0 0 0 40px rgba(91,126,201,.04);
+  position:relative; overflow:hidden; animation:logo-breathe 4s ease-in-out infinite;
+}
+@keyframes logo-breathe{
+  0%,100%{box-shadow:0 20px 60px rgba(91,126,201,.4),0 0 0 20px rgba(91,126,201,.08),0 0 0 40px rgba(91,126,201,.04)}
+  50%{box-shadow:0 30px 80px rgba(91,126,201,.5),0 0 0 28px rgba(91,126,201,.1),0 0 0 56px rgba(91,126,201,.05)}
+}
+.logo-circle::before{ content:''; position:absolute; inset:-50%; background:conic-gradient(from 0deg,transparent 0%,rgba(255,255,255,.06) 25%,transparent 50%); animation:spin 8s linear infinite; }
+@keyframes spin{ to{transform:rotate(360deg)} }
+.logo-main-text{ font-family:'Caveat',cursive; font-size:64px; font-weight:700; color:white; letter-spacing:4px; position:relative; z-index:2; animation:letter-dance 6s ease-in-out infinite; text-shadow:0 4px 20px rgba(0,0,0,.15); }
+@keyframes letter-dance{ 0%,100%{transform:translateY(0) rotate(-1deg)} 25%{transform:translateY(-4px) rotate(1deg)} 75%{transform:translateY(2px) rotate(-.5deg)} }
+.logo-sub-text{ font-size:15px; font-weight:700; color:var(--green); letter-spacing:8px; text-transform:uppercase; position:relative; z-index:2; margin-top:4px; }
+.floating-chip{ position:absolute; background:white; border-radius:50px; padding:8px 14px; font-size:12px; font-weight:600; color:var(--blue); box-shadow:0 8px 24px rgba(91,126,201,.2); white-space:nowrap; }
+.chip1{ top:20px; right:-40px; animation:chipFloat1 5s ease-in-out infinite; }
+.chip2{ bottom:40px; left:-50px; color:var(--green-dark); animation:chipFloat2 6s ease-in-out infinite; }
+.chip3{ top:50%; right:-60px; transform:translateY(-50%); animation:chipFloat1 7s ease-in-out infinite 1s; }
+@keyframes chipFloat1{ 0%,100%{transform:translateY(0)} 50%{transform:translateY(-8px)} }
+@keyframes chipFloat2{ 0%,100%{transform:translateY(0)} 50%{transform:translateY(8px)} }
+
+.scroll-hint{ position:absolute; bottom:32px; left:50%; transform:translateX(-50%); display:flex; flex-direction:column; align-items:center; gap:8px; font-size:12px; color:var(--gray); letter-spacing:2px; text-transform:uppercase; animation:fadeInUp 1s ease 1s both; }
+.scroll-arrow{ width:28px; height:28px; border:2px solid var(--blue-light); border-radius:50%; display:flex; align-items:center; justify-content:center; animation:bounce 2s infinite; }
+@keyframes bounce{ 0%,100%{transform:translateY(0)} 50%{transform:translateY(6px)} }
+
+/* ════════════════════════════════════
+   SITE — SHARED SECTION STYLES
+════════════════════════════════════ */
+.site-section{ padding:100px 40px; max-width:1200px; margin:0 auto; }
+.section-tag{ display:inline-flex; align-items:center; gap:8px; font-size:12px; font-weight:600; letter-spacing:3px; text-transform:uppercase; color:var(--green-dark); margin-bottom:16px; }
+.section-tag::before{ content:''; width:24px; height:2px; background:var(--green); border-radius:2px; }
+.section-title{ font-family:'Caveat',cursive; font-size:clamp(38px,5vw,58px); font-weight:700; color:var(--dark); line-height:1.1; margin-bottom:16px; }
+.section-title .accent{ color:var(--blue); }
+.section-sub{ font-size:16px; color:var(--gray); max-width:520px; line-height:1.7; margin-bottom:60px; }
+
+/* ════════════════════════════════════
+   SITE — SERVICES
+════════════════════════════════════ */
+.services-grid{ display:grid; grid-template-columns:repeat(auto-fill,minmax(280px,1fr)); gap:24px; }
+.service-card{ background:white; border-radius:var(--radius); padding:32px 28px; border:1.5px solid var(--gray-light); transition:all .3s; position:relative; overflow:hidden; }
+.service-card::before{ content:''; position:absolute; top:0; left:0; right:0; height:4px; background:linear-gradient(90deg,var(--blue),var(--green)); transform:scaleX(0); transition:transform .3s; transform-origin:left; }
+.service-card:hover::before{ transform:scaleX(1); }
+.service-card:hover{ transform:translateY(-6px); box-shadow:var(--shadow-strong); border-color:transparent; }
+.service-icon{ width:52px; height:52px; background:var(--blue-pale); border-radius:14px; display:flex; align-items:center; justify-content:center; font-size:24px; margin-bottom:20px; transition:all .3s; }
+.service-card:hover .service-icon{ background:var(--blue); transform:scale(1.1) rotate(-5deg); }
+.service-name{ font-family:'Caveat',cursive; font-size:22px; font-weight:700; color:var(--dark); margin-bottom:8px; }
+.service-desc{ font-size:14px; color:var(--gray); line-height:1.6; }
+
+/* ════════════════════════════════════
+   SITE — PORTFOLIO
+════════════════════════════════════ */
+.portfolio-filters{ display:flex; gap:10px; flex-wrap:wrap; margin-bottom:40px; }
+.filter-btn{ padding:9px 20px; border-radius:50px; font-size:13px; font-weight:600; border:1.5px solid var(--gray-light); background:white; color:var(--gray); cursor:pointer; transition:all .2s; }
+.filter-btn:hover{ border-color:var(--blue); color:var(--blue); }
+.filter-btn.active{ background:var(--blue); color:white; border-color:var(--blue); box-shadow:0 4px 15px rgba(91,126,201,.3); }
+.portfolio-grid{ display:grid; grid-template-columns:repeat(auto-fill,minmax(280px,1fr)); gap:20px; }
+.portfolio-item{ border-radius:var(--radius); overflow:hidden; background:white; border:1.5px solid var(--gray-light); transition:all .3s; cursor:pointer; }
+.portfolio-item:hover{ transform:translateY(-6px); box-shadow:var(--shadow-strong); border-color:transparent; }
+.portfolio-img{ width:100%; aspect-ratio:4/3; object-fit:cover; display:block; }
+.portfolio-placeholder{ width:100%; aspect-ratio:4/3; background:linear-gradient(135deg,var(--blue-pale),rgba(143,212,75,.15)); display:flex; align-items:center; justify-content:center; flex-direction:column; gap:12px; }
+.portfolio-placeholder-icon{ font-size:40px; opacity:.4; }
+.portfolio-placeholder-text{ font-size:13px; color:var(--gray); font-weight:500; }
+.portfolio-info{ padding:20px; }
+.portfolio-title{ font-family:'Caveat',cursive; font-size:20px; font-weight:700; color:var(--dark); margin-bottom:4px; }
+.portfolio-cat{ font-size:12px; color:var(--blue); font-weight:600; letter-spacing:1px; text-transform:uppercase; }
+.portfolio-empty{ grid-column:1/-1; text-align:center; padding:80px 40px; color:var(--gray); }
+.portfolio-empty-icon{ font-size:60px; margin-bottom:16px; opacity:.4; }
+.portfolio-empty h3{ font-family:'Caveat',cursive; font-size:28px; color:var(--dark); margin-bottom:8px; }
+
+/* ════════════════════════════════════
+   SITE — ORDER SECTION
+════════════════════════════════════ */
+.order-wrap{ padding:0 40px; max-width:1280px; margin:0 auto; }
+#order{
+  background:linear-gradient(135deg,var(--blue) 0%,var(--blue-dark) 100%);
+  border-radius:32px; padding:80px 60px; position:relative; overflow:hidden;
+}
+#order::before{ content:''; position:absolute; top:-100px; right:-100px; width:400px; height:400px; background:radial-gradient(circle,rgba(143,212,75,.15),transparent 70%); }
+#order::after{ content:''; position:absolute; bottom:-80px; left:-80px; width:300px; height:300px; background:radial-gradient(circle,rgba(255,255,255,.08),transparent 70%); }
+.order-inner{ display:grid; grid-template-columns:1fr 1fr; gap:80px; align-items:start; position:relative; z-index:2; }
+.order-left .section-tag{ color:var(--green); }
+.order-left .section-tag::before{ background:var(--green); }
+.order-left .section-title{ color:white; }
+.order-left .section-sub{ color:rgba(255,255,255,.75); margin-bottom:32px; }
+.whatsapp-btn{
+  display:flex; align-items:center; gap:12px; justify-content:center;
+  background:#25D366; color:white; padding:18px 32px; border-radius:50px;
+  font-size:16px; font-weight:700; text-decoration:none;
+  box-shadow:0 8px 30px rgba(37,211,102,.4); transition:all .25s; position:relative; overflow:hidden; width:100%; margin-bottom:16px;
+}
+.whatsapp-btn::after{ content:''; position:absolute; inset:0; background:linear-gradient(45deg,transparent 40%,rgba(255,255,255,.15) 60%,transparent 80%); transform:translateX(-100%); transition:transform .4s; }
+.whatsapp-btn:hover::after{ transform:translateX(100%); }
+.whatsapp-btn:hover{ transform:translateY(-2px); box-shadow:0 12px 35px rgba(37,211,102,.5); }
+.wa-note{ font-size:13px; color:rgba(255,255,255,.6); text-align:center; margin-top:8px; }
+.order-divider{ display:flex; align-items:center; gap:12px; margin:20px 0; color:rgba(255,255,255,.4); font-size:13px; font-weight:500; }
+.order-divider::before,.order-divider::after{ content:''; flex:1; height:1px; background:rgba(255,255,255,.2); }
+.order-form{ background:white; border-radius:24px; padding:36px; }
+.form-title{ font-family:'Caveat',cursive; font-size:26px; font-weight:700; color:var(--dark); margin-bottom:24px; }
+.form-group{ margin-bottom:18px; }
+.form-group label{ display:block; font-size:13px; font-weight:600; color:var(--dark); margin-bottom:6px; }
+.form-group input,.form-group select,.form-group textarea{
+  width:100%; padding:13px 16px; border:1.5px solid var(--gray-light); border-radius:var(--radius-sm);
+  font-family:'DM Sans',sans-serif; font-size:14px; color:var(--dark); background:var(--off-white); transition:all .2s; outline:none; appearance:none;
+}
+.form-group input:focus,.form-group select:focus,.form-group textarea:focus{ border-color:var(--blue); background:white; box-shadow:0 0 0 3px rgba(91,126,201,.1); }
+.form-group textarea{ resize:vertical; min-height:90px; }
+.form-group select{ background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%238892a4' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E"); background-repeat:no-repeat; background-position:right 14px center; padding-right:40px; }
+.form-row{ display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+.btn-submit{ width:100%; padding:16px; background:linear-gradient(135deg,var(--blue),var(--blue-dark)); color:white; border:none; border-radius:50px; font-family:'DM Sans',sans-serif; font-size:15px; font-weight:700; cursor:pointer; transition:all .25s; box-shadow:0 6px 24px rgba(91,126,201,.35); margin-top:8px; }
+.btn-submit:hover{ transform:translateY(-2px); box-shadow:0 10px 30px rgba(91,126,201,.45); }
+.form-success{ text-align:center; padding:40px 20px; display:none; }
+.form-success .success-icon{ font-size:60px; margin-bottom:16px; }
+.form-success h3{ font-family:'Caveat',cursive; font-size:28px; color:var(--blue); margin-bottom:8px; }
+
+/* ════════════════════════════════════
+   SITE — CONTACT
+════════════════════════════════════ */
+.contact-grid{ display:grid; grid-template-columns:1fr 1fr; gap:60px; align-items:start; }
+.contact-info-item{ display:flex; gap:16px; align-items:flex-start; margin-bottom:28px; }
+.contact-icon{ width:46px; height:46px; min-width:46px; background:var(--blue-pale); border-radius:12px; display:flex; align-items:center; justify-content:center; font-size:20px; }
+.contact-info-item h4{ font-size:14px; font-weight:600; color:var(--dark); margin-bottom:4px; }
+.contact-info-item p{ font-size:14px; color:var(--gray); }
+.contact-info-item a{ color:var(--blue); text-decoration:none; }
+.social-links{ display:flex; gap:12px; flex-wrap:wrap; margin-top:8px; }
+.social-link{ width:42px; height:42px; background:var(--blue-pale); border-radius:12px; display:flex; align-items:center; justify-content:center; text-decoration:none; font-size:18px; transition:all .2s; }
+.social-link:hover{ background:var(--blue); transform:translateY(-3px); }
+.contact-form-card{ background:white; border-radius:var(--radius); padding:40px; border:1.5px solid var(--gray-light); box-shadow:var(--shadow); }
+
+/* ════════════════════════════════════
+   SITE — FOOTER
+════════════════════════════════════ */
+footer{ background:var(--dark); color:rgba(255,255,255,.7); padding:60px 40px 30px; }
+.footer-inner{ max-width:1200px; margin:0 auto; }
+.footer-top{ display:grid; grid-template-columns:1.5fr 1fr 1fr; gap:60px; padding-bottom:48px; border-bottom:1px solid rgba(255,255,255,.1); margin-bottom:32px; }
+.footer-brand .logo-text{ font-family:'Caveat',cursive; font-size:32px; font-weight:700; color:white; }
+.footer-brand .logo-sub{ font-size:11px; letter-spacing:5px; color:var(--green); text-transform:uppercase; margin-bottom:16px; }
+.footer-brand p{ font-size:14px; line-height:1.7; max-width:280px; }
+.footer-links h4{ color:white; font-size:14px; font-weight:600; margin-bottom:20px; }
+.footer-links a{ display:block; text-decoration:none; color:rgba(255,255,255,.6); font-size:14px; margin-bottom:12px; transition:color .2s; }
+.footer-links a:hover{ color:var(--green); }
+.footer-social h4{ color:white; font-size:14px; font-weight:600; margin-bottom:20px; }
+.footer-socials{ display:flex; gap:10px; flex-wrap:wrap; }
+.footer-social-link{ width:40px; height:40px; background:rgba(255,255,255,.08); border-radius:10px; display:flex; align-items:center; justify-content:center; text-decoration:none; font-size:16px; transition:all .2s; }
+.footer-social-link:hover{ background:var(--blue); transform:translateY(-3px); }
+.footer-bottom{ display:flex; justify-content:space-between; align-items:center; font-size:13px; color:rgba(255,255,255,.4); }
+.footer-dash-link{ color:rgba(255,255,255,.2); text-decoration:none; font-size:11px; cursor:pointer; }
+.footer-dash-link:hover{ color:rgba(255,255,255,.5); }
+
+/* ════════════════════════════════════
+   ANIMATIONS
+════════════════════════════════════ */
+@keyframes fadeInUp{ from{opacity:0;transform:translateY(30px)} to{opacity:1;transform:translateY(0)} }
+@keyframes fadeInDown{ from{opacity:0;transform:translateY(-20px)} to{opacity:1;transform:translateY(0)} }
+@keyframes fadeInRight{ from{opacity:0;transform:translateX(40px)} to{opacity:1;transform:translateX(0)} }
+.reveal{ opacity:0; transform:translateY(40px); transition:opacity .7s ease,transform .7s ease; }
+.reveal.visible{ opacity:1; transform:translateY(0); }
+
+/* ════════════════════════════════════
+   SHARED TOAST
+════════════════════════════════════ */
+.toast{ position:fixed; bottom:30px; right:30px; z-index:99999; background:var(--dark); color:white; padding:16px 24px; border-radius:14px; font-size:14px; font-weight:500; box-shadow:0 8px 30px rgba(0,0,0,.2); transform:translateY(100px); opacity:0; transition:all .4s; pointer-events:none; display:flex; align-items:center; gap:10px; }
+.toast.show{ transform:translateY(0); opacity:1; }
+.toast.success{ border-left:4px solid var(--green); }
+.toast.error{ border-left:4px solid #e74c3c; }
+
+/* ════════════════════════════════════
+   LOGIN PAGE
+════════════════════════════════════ */
+#loginPage{
+  min-height:100vh;
+  background:linear-gradient(135deg,#e8eefc 0%,#d4e0f8 100%);
+  display:none; align-items:center; justify-content:center;
+}
+#loginPage.active{ display:flex; }
+.login-card{ background:white; border-radius:24px; padding:48px 40px; max-width:420px; width:90%; box-shadow:0 20px 60px rgba(91,126,201,.2); text-align:center; }
+.login-logo{ width:72px; height:72px; background:var(--blue); border-radius:20px; display:flex; align-items:center; justify-content:center; font-family:'Caveat',cursive; font-size:36px; font-weight:700; color:white; margin:0 auto 20px; }
+.login-title{ font-family:'Caveat',cursive; font-size:32px; font-weight:700; color:var(--dark); margin-bottom:6px; }
+.login-sub{ font-size:14px; color:var(--gray); margin-bottom:32px; }
+.login-input{ width:100%; padding:14px 16px; border:1.5px solid var(--gray-light); border-radius:var(--radius-sm); font-family:'DM Sans',sans-serif; font-size:14px; color:var(--dark); background:var(--off-white); outline:none; margin-bottom:14px; transition:border-color .2s; }
+.login-input:focus{ border-color:var(--blue); background:white; }
+.login-btn{ width:100%; padding:15px; background:var(--blue); color:white; border:none; border-radius:50px; font-size:15px; font-weight:700; cursor:pointer; font-family:'DM Sans',sans-serif; transition:all .2s; box-shadow:0 6px 20px rgba(91,126,201,.3); }
+.login-btn:hover{ background:var(--blue-dark); transform:translateY(-1px); }
+.login-error{ color:#e74c3c; font-size:13px; margin-top:12px; display:none; }
+.login-back{ margin-top:20px; font-size:13px; color:var(--gray); }
+.login-back a{ color:var(--blue); cursor:pointer; text-decoration:none; }
+
+/* ════════════════════════════════════
+   DASHBOARD PAGE
+════════════════════════════════════ */
+#dashPage{ min-height:100vh; }
+#dashPage.active{ display:flex; }
+.sidebar{ width:240px; min-width:240px; background:var(--dark); min-height:100vh; display:flex; flex-direction:column; position:sticky; top:0; height:100vh; overflow-y:auto; }
+.sidebar-logo{ padding:28px 24px 20px; border-bottom:1px solid rgba(255,255,255,.08); }
+.sidebar-logo-text{ font-family:'Caveat',cursive; font-size:22px; font-weight:700; color:white; letter-spacing:2px; }
+.sidebar-logo-sub{ font-size:10px; letter-spacing:4px; color:var(--green); text-transform:uppercase; }
+.sidebar-badge{ background:rgba(143,212,75,.15); color:var(--green); font-size:10px; font-weight:600; letter-spacing:1px; padding:3px 8px; border-radius:20px; display:inline-block; margin-top:6px; }
+.sidebar-nav{ padding:16px 0; flex:1; }
+.nav-section-label{ font-size:10px; font-weight:600; letter-spacing:2px; text-transform:uppercase; color:rgba(255,255,255,.3); padding:12px 24px 6px; }
+.dash-nav-item{ display:flex; align-items:center; gap:12px; padding:12px 24px; cursor:pointer; color:rgba(255,255,255,.6); font-size:14px; font-weight:500; transition:all .2s; border-left:3px solid transparent; user-select:none; }
+.dash-nav-item:hover{ color:white; background:rgba(255,255,255,.05); }
+.dash-nav-item.active{ color:white; background:rgba(91,126,201,.2); border-left-color:var(--blue); }
+.nav-icon{ font-size:18px; width:22px; text-align:center; }
+.nav-badge2{ margin-left:auto; background:var(--green); color:white; font-size:10px; font-weight:700; padding:2px 7px; border-radius:20px; }
+.sidebar-footer{ padding:20px 24px; border-top:1px solid rgba(255,255,255,.08); }
+.sidebar-user{ display:flex; align-items:center; gap:10px; }
+.user-avatar{ width:36px; height:36px; background:var(--blue); border-radius:10px; display:flex; align-items:center; justify-content:center; font-family:'Caveat',cursive; font-size:18px; font-weight:700; color:white; }
+.user-info .uname{ font-size:13px; font-weight:600; color:white; }
+.user-info .urole{ font-size:11px; color:rgba(255,255,255,.4); }
+.logout-btn{ margin-left:auto; background:rgba(255,255,255,.08); border:none; color:rgba(255,255,255,.5); padding:6px 8px; border-radius:8px; cursor:pointer; font-size:14px; transition:all .2s; }
+.logout-btn:hover{ background:rgba(231,76,60,.2); color:#e74c3c; }
+.dash-main{ flex:1; overflow-y:auto; min-height:100vh; }
+.topbar{ background:white; padding:20px 32px; border-bottom:1px solid var(--gray-light); display:flex; align-items:center; justify-content:space-between; position:sticky; top:0; z-index:100; }
+.topbar-title{ font-family:'Caveat',cursive; font-size:26px; font-weight:700; color:var(--dark); }
+.topbar-sub{ font-size:13px; color:var(--gray); }
+.topbar-actions{ display:flex; gap:10px; }
+.dbtn{ padding:9px 20px; border-radius:50px; font-size:13px; font-weight:600; cursor:pointer; transition:all .2s; border:none; font-family:'DM Sans',sans-serif; display:inline-flex; align-items:center; gap:6px; text-decoration:none; }
+.dbtn-primary{ background:var(--blue); color:white; box-shadow:0 4px 15px rgba(91,126,201,.25); }
+.dbtn-primary:hover{ background:var(--blue-dark); transform:translateY(-1px); }
+.dbtn-secondary{ background:var(--off-white); color:var(--dark); border:1.5px solid var(--gray-light); }
+.dbtn-secondary:hover{ border-color:var(--blue); color:var(--blue); }
+.dbtn-danger{ background:#fef0ef; color:#e74c3c; border:1.5px solid #fad5d2; }
+.dbtn-danger:hover{ background:#e74c3c; color:white; }
+.dbtn-sm{ padding:6px 14px; font-size:12px; }
+.dash-content{ padding:32px; }
+.tab-panel{ display:none; }
+.tab-panel.active{ display:block; }
+.stats-row{ display:grid; grid-template-columns:repeat(4,1fr); gap:16px; margin-bottom:28px; }
+.stat-card{ background:white; border-radius:var(--radius); padding:22px 24px; border:1.5px solid var(--gray-light); display:flex; align-items:center; gap:16px; }
+.stat-icon2{ width:48px; height:48px; border-radius:12px; display:flex; align-items:center; justify-content:center; font-size:22px; }
+.stat-icon2.blue{ background:var(--blue-pale); }
+.stat-icon2.green{ background:rgba(143,212,75,.15); }
+.stat-icon2.orange{ background:rgba(255,152,0,.12); }
+.stat-icon2.purple{ background:rgba(156,39,176,.1); }
+.stat-num{ font-family:'Caveat',cursive; font-size:32px; font-weight:700; color:var(--dark); line-height:1; }
+.stat-label{ font-size:13px; color:var(--gray); }
+.dcard{ background:white; border-radius:var(--radius); border:1.5px solid var(--gray-light); margin-bottom:20px; overflow:hidden; }
+.dcard-header{ padding:20px 24px; border-bottom:1px solid var(--gray-light); display:flex; align-items:center; justify-content:space-between; }
+.dcard-title{ font-family:'Caveat',cursive; font-size:20px; font-weight:700; color:var(--dark); }
+.dcard-body{ padding:24px; }
+.field-group{ margin-bottom:18px; }
+.field-label{ display:block; font-size:13px; font-weight:600; color:var(--dark); margin-bottom:6px; }
+.field-hint{ font-size:11px; color:var(--gray); margin-top:4px; }
+.field-input,.field-select,.field-textarea{ width:100%; padding:11px 14px; border:1.5px solid var(--gray-light); border-radius:var(--radius-sm); font-family:'DM Sans',sans-serif; font-size:14px; color:var(--dark); background:var(--off-white); outline:none; transition:border-color .2s; appearance:none; }
+.field-input:focus,.field-select:focus,.field-textarea:focus{ border-color:var(--blue); background:white; box-shadow:0 0 0 3px rgba(91,126,201,.1); }
+.field-textarea{ resize:vertical; min-height:80px; }
+.field-row{ display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+.data-table{ width:100%; border-collapse:collapse; }
+.data-table th{ text-align:left; padding:12px 16px; font-size:12px; font-weight:600; letter-spacing:1px; text-transform:uppercase; color:var(--gray); background:var(--off-white); border-bottom:1px solid var(--gray-light); }
+.data-table td{ padding:14px 16px; border-bottom:1px solid rgba(221,227,240,.5); font-size:14px; vertical-align:top; }
+.data-table tr:last-child td{ border-bottom:none; }
+.data-table tr:hover td{ background:var(--blue-pale); }
+.status-badge{ display:inline-block; padding:4px 10px; border-radius:20px; font-size:11px; font-weight:600; }
+.status-new{ background:rgba(91,126,201,.12); color:var(--blue); }
+.service-item{ display:flex; align-items:center; gap:14px; padding:16px 20px; border-bottom:1px solid var(--gray-light); }
+.service-item:last-child{ border-bottom:none; }
+.service-item-icon{ font-size:24px; width:40px; text-align:center; }
+.service-item-info{ flex:1; }
+.service-item-name{ font-weight:600; font-size:15px; color:var(--dark); }
+.service-item-desc{ font-size:13px; color:var(--gray); margin-top:2px; }
+.service-item-actions{ display:flex; gap:8px; }
+.portfolio-admin-grid{ display:grid; grid-template-columns:repeat(auto-fill,minmax(200px,1fr)); gap:16px; }
+.portfolio-admin-item{ border-radius:var(--radius-sm); overflow:hidden; border:1.5px solid var(--gray-light); background:white; }
+.portfolio-admin-thumb{ width:100%; aspect-ratio:4/3; object-fit:cover; display:block; }
+.portfolio-admin-placeholder{ width:100%; aspect-ratio:4/3; background:var(--off-white); display:flex; align-items:center; justify-content:center; font-size:32px; }
+.portfolio-admin-info{ padding:12px; }
+.portfolio-admin-title{ font-size:14px; font-weight:600; color:var(--dark); margin-bottom:4px; }
+.portfolio-admin-cat{ font-size:11px; color:var(--blue); margin-bottom:10px; font-weight:600; }
+.portfolio-admin-actions{ display:flex; gap:6px; }
+.social-admin-item{ display:flex; align-items:center; gap:14px; padding:14px 20px; border-bottom:1px solid var(--gray-light); }
+.social-admin-item:last-child{ border-bottom:none; }
+.social-admin-icon{ font-size:26px; width:36px; text-align:center; }
+.social-admin-info{ flex:1; }
+.social-admin-platform{ font-weight:600; font-size:14px; }
+.social-admin-url{ font-size:12px; color:var(--gray); word-break:break-all; }
+.color-row{ display:flex; align-items:center; gap:12px; margin-bottom:14px; }
+.color-swatch{ width:44px; height:44px; border-radius:10px; border:2px solid var(--gray-light); position:relative; overflow:hidden; cursor:pointer; }
+.color-swatch input[type=color]{ width:200%; height:200%; margin:-50%; border:none; cursor:pointer; opacity:0; position:absolute; }
+.color-label{ font-size:13px; font-weight:600; color:var(--dark); flex:1; }
+.color-value{ font-size:12px; color:var(--gray); }
+.modal-overlay{ position:fixed; inset:0; background:rgba(26,31,46,.6); z-index:9000; display:flex; align-items:center; justify-content:center; opacity:0; pointer-events:none; transition:opacity .2s; }
+.modal-overlay.open{ opacity:1; pointer-events:all; }
+.modal{ background:white; border-radius:20px; padding:36px; width:90%; max-width:540px; max-height:90vh; overflow-y:auto; transform:translateY(20px); transition:transform .2s; }
+.modal-overlay.open .modal{ transform:translateY(0); }
+.modal-title{ font-family:'Caveat',cursive; font-size:26px; font-weight:700; margin-bottom:24px; }
+.modal-actions{ display:flex; gap:10px; justify-content:flex-end; margin-top:24px; }
+.emoji-grid{ display:grid; grid-template-columns:repeat(8,1fr); gap:6px; max-height:180px; overflow-y:auto; margin:10px 0; }
+.emoji-opt{ padding:6px; border-radius:8px; text-align:center; font-size:22px; cursor:pointer; border:2px solid transparent; transition:all .1s; }
+.emoji-opt:hover,.emoji-opt.selected{ background:var(--blue-pale); border-color:var(--blue); }
+.setup-step{ display:flex; gap:16px; padding:20px 0; border-bottom:1px solid var(--gray-light); }
+.setup-step:last-child{ border-bottom:none; }
+.step-num{ width:32px; height:32px; min-width:32px; border-radius:50%; background:var(--blue); color:white; display:flex; align-items:center; justify-content:center; font-size:14px; font-weight:700; }
+.step-content h4{ font-size:15px; font-weight:600; margin-bottom:4px; }
+.step-content p{ font-size:13px; color:var(--gray); line-height:1.6; }
+.step-content code{ background:var(--off-white); border:1px solid var(--gray-light); padding:2px 6px; border-radius:4px; font-size:12px; font-family:monospace; }
+.empty-state{ text-align:center; padding:60px 20px; color:var(--gray); }
+.empty-state-icon{ font-size:48px; margin-bottom:12px; opacity:.4; }
+.empty-state h3{ font-family:'Caveat',cursive; font-size:24px; color:var(--dark); margin-bottom:6px; }
+
+/* ════════════════════════════════════
+   RESPONSIVE
+════════════════════════════════════ */
+@media(max-width:900px){
+  #siteNav{ padding:16px 24px; }
+  .nav-links{ display:none; }
+  .nav-hamburger{ display:flex; }
+  .site-section{ padding:70px 24px; }
+  .hero-content{ grid-template-columns:1fr; gap:50px; text-align:center; }
+  .hero-text{ order:2; } .hero-visual{ order:1; }
+  .hero-actions{ justify-content:center; }
+  .hero-sub{ margin:0 auto 32px; }
+  .logo-animation-wrap{ width:220px; height:220px; }
+  .logo-main-text{ font-size:44px; }
+  .chip1,.chip2,.chip3{ display:none; }
+  .order-inner{ grid-template-columns:1fr; gap:40px; }
+  #order{ padding:60px 28px; border-radius:20px; }
+  .order-wrap{ padding:0 20px; }
+  .contact-grid{ grid-template-columns:1fr; }
+  .footer-top{ grid-template-columns:1fr; gap:36px; }
+  .footer-bottom{ flex-direction:column; gap:12px; text-align:center; }
+  .form-row{ grid-template-columns:1fr; }
+  .sidebar{ width:200px; min-width:200px; }
+  .stats-row{ grid-template-columns:1fr 1fr; }
+}
+@media(max-width:600px){
+  .hero-title{ font-size:48px; }
+  .services-grid{ grid-template-columns:1fr; }
+  .portfolio-grid{ grid-template-columns:1fr; }
+}
+</style>
+</head>
+<body>
+
+<!-- ════════════ SITE PAGE ════════════ -->
+<div id="sitePage" class="active">
+
+<!-- NAV -->
+<nav id="siteNav">
+  <a href="#" class="nav-logo">
+    <div class="nav-logo-mark"><span class="logo-g">G</span><span class="logo-dot"></span></div>
+    <div class="nav-logo-text"><span class="n1">GRAFIX</span><span class="n2">Studios</span></div>
+  </a>
+  <div class="nav-links">
+    <a href="#services">Services</a>
+    <a href="#portfolio">Portfolio</a>
+    <a href="#order">Order</a>
+    <a href="#contact">Contact</a>
+    <a href="#order" class="nav-cta">Get Started ✦</a>
+  </div>
+  <div class="nav-hamburger" id="hamburger"><span></span><span></span><span></span></div>
+</nav>
+
+<!-- MOBILE MENU -->
+<div class="mobile-menu" id="mobileMenu">
+  <button class="mobile-close" id="mobileClose">✕</button>
+  <a href="#services" onclick="closeMobile()">Services</a>
+  <a href="#portfolio" onclick="closeMobile()">Portfolio</a>
+  <a href="#order" onclick="closeMobile()">Order</a>
+  <a href="#contact" onclick="closeMobile()">Contact</a>
+</div>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-bg-shapes">
+    <div class="hero-shape hero-shape-1"></div>
+    <div class="hero-shape hero-shape-2"></div>
+    <div class="hero-shape hero-shape-3"></div>
+  </div>
+  <div class="hero-content">
+    <div class="hero-text">
+      <div class="hero-badge"><span class="dot"></span>Uganda's Creative Studio</div>
+      <h1 class="hero-title">Design that<br/><span class="accent">transforms</span><br/><span class="green">your brand</span></h1>
+      <p class="hero-sub">From logos to full brand identities, print to digital — we bring your vision to life with creative design that makes an impact.</p>
+      <div class="hero-actions">
+        <a href="#portfolio" class="btn-primary">View Our Work ✦</a>
+        <a href="#order" class="btn-secondary">Start a Project →</a>
+      </div>
+    </div>
+    <div class="hero-visual">
+      <div class="logo-animation-wrap">
+        <div class="logo-circle">
+          <div class="logo-main-text">GRAFIX</div>
+          <div class="logo-sub-text">STUDIOS</div>
+        </div>
+        <div class="floating-chip chip1">🎨 Brand Identity</div>
+        <div class="floating-chip chip2">✨ Creative Design</div>
+        <div class="floating-chip chip3">🖨 Print Ready</div>
+      </div>
+    </div>
+  </div>
+  <div class="scroll-hint"><span>Scroll</span><div class="scroll-arrow">↓</div></div>
+</section>
+
+<!-- SERVICES -->
+<div class="site-section" id="services">
+  <div class="section-tag">What We Do</div>
+  <h2 class="section-title">Our <span class="accent">Services</span></h2>
+  <p class="section-sub">Everything your brand needs — under one creative roof.</p>
+  <div class="services-grid" id="servicesGrid"></div>
+</div>
+
+<!-- PORTFOLIO -->
+<div class="site-section" id="portfolio">
+  <div class="section-tag">Our Work</div>
+  <h2 class="section-title">The <span class="accent">Portfolio</span></h2>
+  <p class="section-sub">Browse our latest projects across all design disciplines.</p>
+  <div class="portfolio-filters" id="portfolioFilters"><button class="filter-btn active" data-filter="all">All</button></div>
+  <div class="portfolio-grid" id="portfolioGrid">
+    <div class="portfolio-empty"><div class="portfolio-empty-icon">🎨</div><h3>Coming Soon</h3><p>Amazing work is on the way!</p></div>
+  </div>
+</div>
+
+<!-- ORDER -->
+<div class="order-wrap">
+<section id="order">
+  <div class="order-inner">
+    <div class="order-left">
+      <div class="section-tag">Work With Us</div>
+      <h2 class="section-title">Ready to <span style="color:var(--green)">start?</span></h2>
+      <p class="section-sub">Choose how you'd like to reach us — WhatsApp for a quick chat, or fill the form and we'll get back to you.</p>
+      <a id="whatsappOrderBtn" href="#" target="_blank" class="whatsapp-btn"><span>📱</span>Order via WhatsApp Business</a>
+      <p class="wa-note">Opens WhatsApp with your order details pre-filled</p>
+      <div class="order-divider">or fill the form</div>
+    </div>
+    <div class="order-right">
+      <div class="order-form" id="orderFormWrap">
+        <div class="form-title">📋 Place Your Order</div>
+        <div class="form-row">
+          <div class="form-group"><label>Your Name *</label><input type="text" id="orderName" placeholder="e.g. John Doe"/></div>
+          <div class="form-group"><label>Email Address *</label><input type="email" id="orderEmail" placeholder="you@email.com"/></div>
+        </div>
+        <div class="form-group"><label>Phone / WhatsApp</label><input type="tel" id="orderPhone" placeholder="+256 ..."/></div>
+        <div class="form-group"><label>Service Required *</label>
+          <select id="orderService">
+            <option value="">— Select a service —</option>
+            <option>Logo & Brand Identity</option><option>Print Design</option><option>Digital Graphics</option>
+            <option>Packaging Design</option><option>Photo Editing</option><option>Business Stationery</option><option>WordPress Websites</option>
+          </select>
+        </div>
+        <div class="form-group"><label>Project Details *</label><textarea id="orderDetails" placeholder="Tell us about your project — style, colors, deadline…"></textarea></div>
+        <button class="btn-submit" onclick="submitOrder()">✦ Send My Order</button>
+      </div>
+      <div class="form-success" id="orderSuccess">
+        <div class="success-icon">🎉</div>
+        <h3>Order Received!</h3>
+        <p>We'll get back to you within 24 hours.</p>
+      </div>
+    </div>
+  </div>
+</section>
+</div>
+
+<!-- CONTACT -->
+<div class="site-section" id="contact">
+  <div class="section-tag">Say Hello</div>
+  <h2 class="section-title">Get in <span class="accent">Touch</span></h2>
+  <p class="section-sub">Have a question or just want to say hi? We'd love to hear from you.</p>
+  <div class="contact-grid">
+    <div class="contact-info">
+      <div class="contact-info-item"><div class="contact-icon">📧</div><div><h4>Email Us</h4><p><a href="mailto:grafixstudios1@gmail.com">grafixstudios1@gmail.com</a></p></div></div>
+      <div class="contact-info-item"><div class="contact-icon">📱</div><div><h4>WhatsApp</h4><p><a href="https://wa.me/256791360294" target="_blank">+256 791 360 294</a></p></div></div>
+      <div class="contact-info-item"><div class="contact-icon">📍</div><div><h4>Location</h4><p id="footerLocation">Kampala, Uganda</p></div></div>
+      <div class="contact-info-item"><div class="contact-icon">⏰</div><div><h4>Working Hours</h4><p id="footerHours">Mon – Sat: 8am – 6pm</p></div></div>
+      <div id="socialLinksContact" class="social-links"></div>
+    </div>
+    <div class="contact-form-card">
+      <div class="form-title">💬 Send a Message</div>
+      <div class="form-group"><label>Your Name</label><input type="text" id="contactName" placeholder="Your name"/></div>
+      <div class="form-group"><label>Email</label><input type="email" id="contactEmail" placeholder="you@email.com"/></div>
+      <div class="form-group"><label>Message</label><textarea id="contactMessage" placeholder="What would you like to talk about?"></textarea></div>
+      <button class="btn-submit" onclick="submitContact()">Send Message →</button>
+    </div>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-inner">
+    <div class="footer-top">
+      <div class="footer-brand"><div class="logo-text">GRAFIX</div><div class="logo-sub">Studios</div><p>Creative design studio based in Uganda. We transform brands through bold, intentional design.</p></div>
+      <div class="footer-links"><h4>Navigate</h4><a href="#services">Services</a><a href="#portfolio">Portfolio</a><a href="#order">Place Order</a><a href="#contact">Contact</a></div>
+      <div class="footer-social"><h4>Follow Us</h4><div class="footer-socials" id="footerSocials"><span style="font-size:13px;color:rgba(255,255,255,.4)">Socials coming soon!</span></div></div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2025 Grafix Studios. All rights reserved.</span>
+      <a class="footer-dash-link" onclick="goToDash()">⚙</a>
+    </div>
+  </div>
+</footer>
+</div><!-- end #sitePage -->
+
+<!-- ════════════ LOGIN PAGE ════════════ -->
+<div id="loginPage">
+  <div class="login-card">
+    <div class="login-logo">G</div>
+    <div class="login-title">Dashboard Login</div>
+    <div class="login-sub">Grafix Studios Admin Panel</div>
+    <input class="login-input" type="email" id="loginEmail" placeholder="Email address"/>
+    <input class="login-input" type="password" id="loginPass" placeholder="Password" onkeydown="if(event.key==='Enter')doLogin()"/>
+    <button class="login-btn" onclick="doLogin()">Sign In →</button>
+    <div class="login-error" id="loginError">Invalid credentials. Try again.</div>
+    <div class="login-back"><a onclick="showPage('sitePage')">← Back to website</a></div>
+  </div>
+</div>
+
+<!-- ════════════ DASHBOARD PAGE ════════════ -->
+<div id="dashPage">
+  <!-- SIDEBAR -->
+  <div class="sidebar">
+    <div class="sidebar-logo">
+      <div class="sidebar-logo-text">GRAFIX</div>
+      <div class="sidebar-logo-sub">Studios</div>
+      <div class="sidebar-badge">Admin</div>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-section-label">Overview</div>
+      <div class="dash-nav-item active" onclick="showTab('overview')"><span class="nav-icon">🏠</span>Overview</div>
+      <div class="nav-section-label">Content</div>
+      <div class="dash-nav-item" onclick="showTab('settings')"><span class="nav-icon">⚙️</span>Site Settings</div>
+      <div class="dash-nav-item" onclick="showTab('services')"><span class="nav-icon">🎨</span>Services</div>
+      <div class="dash-nav-item" onclick="showTab('portfolio')"><span class="nav-icon">🖼</span>Portfolio</div>
+      <div class="dash-nav-item" onclick="showTab('socials')"><span class="nav-icon">🔗</span>Social Media</div>
+      <div class="nav-section-label">Inbox</div>
+      <div class="dash-nav-item" onclick="showTab('orders')"><span class="nav-icon">📦</span>Orders <span class="nav-badge2" id="orderBadge" style="display:none">0</span></div>
+      <div class="dash-nav-item" onclick="showTab('messages')"><span class="nav-icon">✉️</span>Messages <span class="nav-badge2" id="msgBadge" style="display:none">0</span></div>
+      <div class="nav-section-label">Help</div>
+      <div class="dash-nav-item" onclick="showTab('setup')"><span class="nav-icon">🛠</span>Setup Guide</div>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="sidebar-user">
+        <div class="user-avatar">G</div>
+        <div class="user-info"><div class="uname">Admin</div><div class="urole">Grafix Studios</div></div>
+        <button class="logout-btn" onclick="doLogout()" title="Logout">↩</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN -->
+  <div class="dash-main">
+    <div class="topbar">
+      <div><div class="topbar-title" id="topbarTitle">Overview</div><div class="topbar-sub" id="topbarSub">Welcome back to your dashboard</div></div>
+      <div class="topbar-actions">
+        <a onclick="showPage('sitePage')" class="dbtn dbtn-secondary" style="cursor:pointer">🌐 View Site</a>
+      </div>
+    </div>
+    <div class="dash-content">
+
+      <!-- OVERVIEW -->
+      <div id="tab-overview" class="tab-panel active">
+        <div class="stats-row">
+          <div class="stat-card"><div class="stat-icon2 blue">📦</div><div><div class="stat-num" id="statOrders">0</div><div class="stat-label">Total Orders</div></div></div>
+          <div class="stat-card"><div class="stat-icon2 green">✉️</div><div><div class="stat-num" id="statMessages">0</div><div class="stat-label">Messages</div></div></div>
+          <div class="stat-card"><div class="stat-icon2 orange">🎨</div><div><div class="stat-num" id="statServices">0</div><div class="stat-label">Services</div></div></div>
+          <div class="stat-card"><div class="stat-icon2 purple">🖼</div><div><div class="stat-num" id="statPortfolio">0</div><div class="stat-label">Portfolio Items</div></div></div>
+        </div>
+        <div class="dcard">
+          <div class="dcard-header"><div class="dcard-title">Recent Orders</div><button class="dbtn dbtn-secondary dbtn-sm" onclick="showTab('orders')">View All</button></div>
+          <div style="overflow-x:auto"><table class="data-table" id="recentOrdersTable"><tr><td style="text-align:center;padding:40px;color:var(--gray)">Loading…</td></tr></table></div>
+        </div>
+      </div>
+
+      <!-- SETTINGS -->
+      <div id="tab-settings" class="tab-panel">
+        <div class="dcard">
+          <div class="dcard-header"><div class="dcard-title">⚙️ Site Settings</div><button class="dbtn dbtn-primary" onclick="saveSettings()">💾 Save Changes</button></div>
+          <div class="dcard-body">
+            <div class="field-row">
+              <div class="field-group"><label class="field-label">Business Name</label><input class="field-input" id="setBizName" value="Grafix Studios"/></div>
+              <div class="field-group"><label class="field-label">Tagline</label><input class="field-input" id="setTagline" placeholder="Design that transforms your brand"/></div>
+            </div>
+            <div class="field-row">
+              <div class="field-group"><label class="field-label">WhatsApp Number</label><input class="field-input" id="setWhatsapp" placeholder="+256791360294"/></div>
+              <div class="field-group"><label class="field-label">Email</label><input class="field-input" id="setEmail" placeholder="grafixstudios1@gmail.com"/></div>
+            </div>
+            <div class="field-row">
+              <div class="field-group"><label class="field-label">Location</label><input class="field-input" id="setLocation" placeholder="Kampala, Uganda"/></div>
+              <div class="field-group"><label class="field-label">Working Hours</label><input class="field-input" id="setHours" placeholder="Mon – Sat: 8am – 6pm"/></div>
+            </div>
+            <div class="field-group"><label class="field-label">Hero Image URL (Cloudinary)</label><input class="field-input" id="setHeroImg" placeholder="https://res.cloudinary.com/…"/></div>
+            <hr style="border:none;border-top:1px solid var(--gray-light);margin:24px 0"/>
+            <div class="dcard-title" style="margin-bottom:20px">🎨 Brand Colors</div>
+            <div class="color-row"><div class="color-swatch" id="swatch-blue" style="background:#5B7EC9"><input type="color" id="colorBlue" value="#5B7EC9" oninput="updateSwatch('blue',this.value)"/></div><div class="color-label">Primary Blue</div><div class="color-value" id="colorBlueVal">#5B7EC9</div></div>
+            <div class="color-row"><div class="color-swatch" id="swatch-green" style="background:#8FD44B"><input type="color" id="colorGreen" value="#8FD44B" oninput="updateSwatch('green',this.value)"/></div><div class="color-label">Accent Green</div><div class="color-value" id="colorGreenVal">#8FD44B</div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SERVICES -->
+      <div id="tab-services" class="tab-panel">
+        <div class="dcard">
+          <div class="dcard-header"><div class="dcard-title">🎨 Services</div><button class="dbtn dbtn-primary" onclick="openServiceModal()">+ Add Service</button></div>
+          <div id="servicesList"></div>
+        </div>
+      </div>
+
+      <!-- PORTFOLIO -->
+      <div id="tab-portfolio" class="tab-panel">
+        <div class="dcard">
+          <div class="dcard-header"><div class="dcard-title">🖼 Portfolio</div><button class="dbtn dbtn-primary" onclick="openPortfolioModal()">+ Add Project</button></div>
+          <div class="dcard-body"><div class="portfolio-admin-grid" id="portfolioAdminGrid"><div class="empty-state" style="grid-column:1/-1"><div class="empty-state-icon">🖼</div><h3>No projects yet</h3><p>Add your first portfolio item</p></div></div></div>
+        </div>
+      </div>
+
+      <!-- SOCIALS -->
+      <div id="tab-socials" class="tab-panel">
+        <div class="dcard">
+          <div class="dcard-header"><div class="dcard-title">🔗 Social Media</div><button class="dbtn dbtn-primary" onclick="openSocialModal()">+ Add Platform</button></div>
+          <div id="socialsList"><div class="empty-state"><div class="empty-state-icon">📱</div><h3>No socials yet</h3><p>Add your social profiles when ready</p></div></div>
+        </div>
+      </div>
+
+      <!-- ORDERS -->
+      <div id="tab-orders" class="tab-panel">
+        <div class="dcard">
+          <div class="dcard-header"><div class="dcard-title">📦 Orders</div></div>
+          <div style="overflow-x:auto">
+            <table class="data-table"><thead><tr><th>Client</th><th>Service</th><th>Details</th><th>Date</th><th>Status</th><th>Action</th></tr></thead>
+            <tbody id="ordersBody"><tr><td colspan="6" style="text-align:center;padding:40px;color:var(--gray)">Loading…</td></tr></tbody></table>
+          </div>
+        </div>
+      </div>
+
+      <!-- MESSAGES -->
+      <div id="tab-messages" class="tab-panel">
+        <div class="dcard">
+          <div class="dcard-header"><div class="dcard-title">✉️ Messages</div></div>
+          <div style="overflow-x:auto">
+            <table class="data-table"><thead><tr><th>Name</th><th>Email</th><th>Message</th><th>Date</th><th>Reply</th></tr></thead>
+            <tbody id="messagesBody"><tr><td colspan="5" style="text-align:center;padding:40px;color:var(--gray)">Loading…</td></tr></tbody></table>
+          </div>
+        </div>
+      </div>
+
+      <!-- SETUP -->
+      <div id="tab-setup" class="tab-panel">
+        <div class="dcard">
+          <div class="dcard-header"><div class="dcard-title">🛠 Setup Guide</div></div>
+          <div class="dcard-body">
+            <div class="setup-step"><div class="step-num">1</div><div class="step-content"><h4>Create Firebase Project</h4><p>Go to <a href="https://console.firebase.google.com" target="_blank" style="color:var(--blue)">console.firebase.google.com</a> → Create project → Enable <strong>Firestore Database</strong> and <strong>Authentication</strong> (Email/Password). Copy your config and paste it into this file where it says <code>YOUR_API_KEY</code>.</p></div></div>
+            <div class="setup-step"><div class="step-num">2</div><div class="step-content"><h4>Set Up EmailJS</h4><p>Go to <a href="https://emailjs.com" target="_blank" style="color:var(--blue)">emailjs.com</a> → Create account → Add Gmail → Create two email templates (orders + contact). Replace <code>YOUR_SERVICE_ID</code>, <code>YOUR_ORDER_TEMPLATE_ID</code>, <code>YOUR_CONTACT_TEMPLATE_ID</code>, <code>YOUR_EMAILJS_PUBLIC_KEY</code> in this file.</p></div></div>
+            <div class="setup-step"><div class="step-num">3</div><div class="step-content"><h4>Set Up Cloudinary</h4><p>Go to <a href="https://cloudinary.com" target="_blank" style="color:var(--blue)">cloudinary.com</a> → Create free account (25GB free) → Upload images → Copy URLs → Paste in dashboard Portfolio section.</p></div></div>
+            <div class="setup-step"><div class="step-num">4</div><div class="step-content"><h4>Deploy to GitHub Pages</h4><p>Create repo named <code>yourusername.github.io</code> → Upload this one file → Settings → Pages → Enable from main branch. Your full site + dashboard in one file!</p></div></div>
+            <div class="setup-step"><div class="step-num">5</div><div class="step-content"><h4>Access Dashboard</h4><p>Click the tiny ⚙ icon in the footer of your site, or go to <code>yoursite.com#dashboard</code> — it's hidden from public visitors but always accessible to you.</p></div></div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div><!-- end #dashPage -->
+
+<!-- MODALS -->
+<div class="modal-overlay" id="serviceModal">
+  <div class="modal">
+    <div class="modal-title" id="serviceModalTitle">Add Service</div>
+    <div class="field-group"><label class="field-label">Pick an Icon</label><div class="emoji-grid" id="serviceEmojiGrid"></div><input class="field-input" id="serviceIcon" placeholder="Or type emoji manually e.g. 🎨" style="margin-top:8px"/></div>
+    <div class="field-group"><label class="field-label">Service Name *</label><input class="field-input" id="serviceName" placeholder="e.g. Logo & Brand Identity"/></div>
+    <div class="field-group"><label class="field-label">Description</label><textarea class="field-textarea" id="serviceDesc" placeholder="Brief description…"></textarea></div>
+    <div class="modal-actions"><button class="dbtn dbtn-secondary" onclick="closeModal('serviceModal')">Cancel</button><button class="dbtn dbtn-primary" onclick="saveService()">Save Service</button></div>
+  </div>
+</div>
+<div class="modal-overlay" id="portfolioModal">
+  <div class="modal">
+    <div class="modal-title" id="portfolioModalTitle">Add Portfolio Project</div>
+    <div class="field-group"><label class="field-label">Project Title *</label><input class="field-input" id="portTitle" placeholder="e.g. Brand Identity for XYZ"/></div>
+    <div class="field-group"><label class="field-label">Category *</label>
+      <select class="field-select" id="portCat"><option value="">— Select category —</option><option>Logo & Brand Identity</option><option>Print Design</option><option>Digital Graphics</option><option>Packaging Design</option><option>Photo Editing</option><option>Business Stationery</option><option>WordPress Websites</option></select>
+    </div>
+    <div class="field-group"><label class="field-label">Media Type</label><select class="field-select" id="portMediaType"><option value="image">Image</option><option value="video">Video</option></select></div>
+    <div class="field-group"><label class="field-label">Cloudinary URL</label><input class="field-input" id="portUrl" placeholder="https://res.cloudinary.com/…"/><div class="field-hint">Upload to Cloudinary first, then paste the URL here</div></div>
+    <div class="field-group"><label class="field-label">Description (optional)</label><textarea class="field-textarea" id="portDesc" placeholder="Brief description…"></textarea></div>
+    <div class="modal-actions"><button class="dbtn dbtn-secondary" onclick="closeModal('portfolioModal')">Cancel</button><button class="dbtn dbtn-primary" onclick="savePortfolio()">Save Project</button></div>
+  </div>
+</div>
+<div class="modal-overlay" id="socialModal">
+  <div class="modal">
+    <div class="modal-title">Add Social Media</div>
+    <div class="field-group"><label class="field-label">Platform</label>
+      <select class="field-select" id="socialPlatform" onchange="fillSocialIcon()">
+        <option value="">— Select platform —</option>
+        <option data-icon="📘">Facebook</option><option data-icon="📸">Instagram</option><option data-icon="🎵">TikTok</option>
+        <option data-icon="🐦">X / Twitter</option><option data-icon="▶️">YouTube</option><option data-icon="💼">LinkedIn</option>
+        <option data-icon="📌">Pinterest</option><option data-icon="🎨">Behance</option><option data-icon="🖌">Dribbble</option>
+      </select>
+    </div>
+    <div class="field-group"><label class="field-label">Icon</label><input class="field-input" id="socialIcon" placeholder="e.g. 📸"/></div>
+    <div class="field-group"><label class="field-label">Profile URL *</label><input class="field-input" id="socialUrl" placeholder="https://instagram.com/yourhandle"/></div>
+    <div class="modal-actions"><button class="dbtn dbtn-secondary" onclick="closeModal('socialModal')">Cancel</button><button class="dbtn dbtn-primary" onclick="saveSocial()">Add Platform</button></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<!-- ════════════════════════════════════
+   FIREBASE + EMAILJS
+════════════════════════════════════ -->
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged }
+  from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+import { getFirestore, collection, addDoc, getDocs, doc, setDoc, getDoc, deleteDoc, serverTimestamp }
+  from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+// ══ FIREBASE CONFIG ══
+const firebaseConfig = {
+  apiKey: "AIzaSyBt4PG0djW1eSun9RQjECFHwdj2J3O1-6g",
+  authDomain: "grafix-studios.firebaseapp.com",
+  projectId: "grafix-studios",
+  storageBucket: "grafix-studios.firebasestorage.app",
+  messagingSenderId: "745237046056",
+  appId: "1:745237046056:web:e0ff79f850edb2919c661d",
+  measurementId: "G-2TQ6YKF96Q"
+};
+
+// ══ EMAILJS CREDENTIALS ══
+const EJS = {
+  service: "service_ciwkza9",
+  orderTemplate: "template_e3axa97",
+  contactTemplate: "template_e3axa97",
+  publicKey: "dTdSLdmapP95c46xk"
+};
+window._EJS = EJS;
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+window._db = db;
+
+// ══ AUTH ══
+window.doLogin = async ()=>{
+  const email = document.getElementById('loginEmail').value;
+  const pass = document.getElementById('loginPass').value;
+  try{ await signInWithEmailAndPassword(auth,email,pass); }
+  catch(e){ document.getElementById('loginError').style.display='block'; }
+};
+
+window.doLogout = async ()=>{ await signOut(auth); showPage('sitePage'); };
+
+onAuthStateChanged(auth, user=>{
+  if(user && document.getElementById('dashPage').classList.contains('active')){
+    loadDashAll();
+  }
+});
+
+// ══ SITE — LOAD SETTINGS ══
+async function loadSiteSettings(){
+  try{
+    const snap = await getDoc(doc(db,'settings','main'));
+    if(snap.exists()){
+      const s = snap.data();
+      if(s.whatsapp) window._waNumber = s.whatsapp.replace(/\D/g,'');
+      if(s.location) document.getElementById('footerLocation').textContent = s.location;
+      if(s.hours) document.getElementById('footerHours').textContent = s.hours;
+    }
+  }catch(e){}
+  buildWABtn();
+}
+
+function buildWABtn(){
+  const num = window._waNumber||'256791360294';
+  window._buildWALink = (svc,name)=>{
+    const msg = encodeURIComponent(`Hello Grafix Studios! 👋\n\nI'd like to place an order:\n\n📌 Service: ${svc||'(not selected)'}\n👤 Name: ${name||'(not provided)'}\n\nPlease let me know the next steps. Thank you!`);
+    return `https://wa.me/${num}?text=${msg}`;
+  };
+  document.getElementById('whatsappOrderBtn').href = window._buildWALink('','');
+}
+
+document.getElementById('orderService').addEventListener('change',updateWALink);
+document.getElementById('orderName').addEventListener('input',updateWALink);
+function updateWALink(){
+  if(window._buildWALink){
+    const svc=document.getElementById('orderService').value;
+    const name=document.getElementById('orderName').value;
+    document.getElementById('whatsappOrderBtn').href=window._buildWALink(svc,name);
+  }
+}
+
+// ══ SITE — SERVICES ══
+const defaultServices=[
+  {icon:'🎨',name:'Logo & Brand Identity',desc:'Memorable logos and complete brand systems that make you stand out.'},
+  {icon:'🖨',name:'Print Design',desc:'Flyers, brochures, banners — pixel-perfect and print-ready.'},
+  {icon:'💻',name:'Digital Graphics',desc:'Social media graphics, ads, and digital assets designed to perform.'},
+  {icon:'📦',name:'Packaging Design',desc:'Product packaging that sells — creative, functional, and shelf-ready.'},
+  {icon:'📷',name:'Photo Editing',desc:'Professional retouching, color grading, and image enhancement.'},
+  {icon:'🗂',name:'Business Stationery',desc:'Business cards, letterheads, and branded stationery that impress.'},
+  {icon:'🌐',name:'WordPress Websites',desc:'Clean, fast, and beautiful WordPress sites built for your business.'},
+];
+
+async function loadSiteServices(){
+  const grid=document.getElementById('servicesGrid');
+  let services=defaultServices;
+  try{
+    const snap=await getDocs(collection(db,'services'));
+    if(!snap.empty){ services=[]; snap.forEach(d=>services.push(d.data())); }
+  }catch(e){}
+  grid.innerHTML=services.map(s=>`<div class="service-card reveal"><div class="service-icon">${s.icon||'✦'}</div><div class="service-name">${s.name}</div><div class="service-desc">${s.desc||''}</div></div>`).join('');
+  const sel=document.getElementById('orderService');
+  sel.innerHTML=`<option value="">— Select a service —</option>`+services.map(s=>`<option>${s.name}</option>`).join('');
+  observeReveal();
+}
+
+// ══ SITE — PORTFOLIO ══
+const PCATS=['All','Logo & Brand Identity','Print Design','Digital Graphics','Packaging Design','Photo Editing','Business Stationery','WordPress Websites'];
+
+async function loadSitePortfolio(filter='all'){
+  const grid=document.getElementById('portfolioGrid');
+  const filEl=document.getElementById('portfolioFilters');
+  filEl.innerHTML=PCATS.map(c=>`<button class="filter-btn ${(filter==='all'&&c==='All')||(filter===c)?'active':''}" onclick="loadSitePortfolio('${c==='All'?'all':c}')">${c}</button>`).join('');
+  window.filterPortfolio=loadSitePortfolio;
+  try{
+    const snap=await getDocs(collection(db,'portfolio'));
+    let items=[]; snap.forEach(d=>items.push({id:d.id,...d.data()}));
+    if(filter!=='all') items=items.filter(i=>i.category===filter);
+    if(items.length===0){ grid.innerHTML=`<div class="portfolio-empty"><div class="portfolio-empty-icon">🎨</div><h3>Coming Soon</h3><p>Amazing work is on the way!</p></div>`; return; }
+    grid.innerHTML=items.map(i=>`<div class="portfolio-item reveal">${i.mediaUrl?`<img src="${i.mediaUrl}" class="portfolio-img" alt="${i.title}" loading="lazy"/>`:`<div class="portfolio-placeholder"><div class="portfolio-placeholder-icon">🖼</div><div class="portfolio-placeholder-text">Project Image</div></div>`}<div class="portfolio-info"><div class="portfolio-title">${i.title}</div><div class="portfolio-cat">${i.category||''}</div></div></div>`).join('');
+    observeReveal();
+  }catch(e){ grid.innerHTML=`<div class="portfolio-empty"><div class="portfolio-empty-icon">🎨</div><h3>Coming Soon</h3><p>Connect Firebase to display portfolio.</p></div>`; }
+}
+
+// ══ SITE — SOCIALS ══
+async function loadSiteSocials(){
+  try{
+    const snap=await getDocs(collection(db,'socials'));
+    let socials=[]; snap.forEach(d=>socials.push(d.data()));
+    if(socials.length===0) return;
+    const html=socials.map(s=>`<a href="${s.url}" target="_blank" class="social-link" title="${s.platform}">${s.icon}</a>`).join('');
+    document.getElementById('socialLinksContact').innerHTML=html;
+    document.getElementById('footerSocials').innerHTML=socials.map(s=>`<a href="${s.url}" target="_blank" class="footer-social-link" title="${s.platform}">${s.icon}</a>`).join('');
+  }catch(e){}
+}
+
+// ══ SITE — ORDER SUBMIT ══
+window.submitOrder=async()=>{
+  const name=document.getElementById('orderName').value.trim();
+  const email=document.getElementById('orderEmail').value.trim();
+  const phone=document.getElementById('orderPhone').value.trim();
+  const service=document.getElementById('orderService').value;
+  const details=document.getElementById('orderDetails').value.trim();
+  if(!name||!email||!service||!details){ showToast('Please fill all required fields','error'); return; }
+  const btn=document.querySelector('#orderFormWrap .btn-submit');
+  btn.textContent='Sending…'; btn.disabled=true;
+  try{
+    await addDoc(collection(db,'orders'),{name,email,phone,service,details,date:serverTimestamp(),status:'new'});
+    await emailjs.send(EJS.service,EJS.orderTemplate,{name,email,phone,service,details},EJS.publicKey);
+    document.getElementById('orderFormWrap').style.display='none';
+    document.getElementById('orderSuccess').style.display='block';
+    showToast('Order sent! 🎉','success');
+  }catch(e){ showToast('Something went wrong. Please try WhatsApp instead.','error'); btn.textContent='✦ Send My Order'; btn.disabled=false; }
+};
+
+// ══ SITE — CONTACT SUBMIT ══
+window.submitContact=async()=>{
+  const name=document.getElementById('contactName').value.trim();
+  const email=document.getElementById('contactEmail').value.trim();
+  const message=document.getElementById('contactMessage').value.trim();
+  if(!name||!email||!message){ showToast('Please fill all fields','error'); return; }
+  const btn=document.querySelector('#contact .btn-submit');
+  btn.textContent='Sending…'; btn.disabled=true;
+  try{
+    await addDoc(collection(db,'messages'),{name,email,message,date:serverTimestamp()});
+    await emailjs.send(EJS.service,EJS.contactTemplate,{name,email,message},EJS.publicKey);
+    document.getElementById('contactName').value='';
+    document.getElementById('contactEmail').value='';
+    document.getElementById('contactMessage').value='';
+    showToast("Message sent! We'll reply soon 💬",'success');
+  }catch(e){ showToast('Failed to send. Email us directly!','error'); }
+  btn.textContent='Send Message →'; btn.disabled=false;
+};
+
+// ══ INIT SITE ══
+loadSiteSettings(); loadSiteServices(); loadSitePortfolio(); loadSiteSocials();
+
+// ══════════════════════════════════════
+// DASHBOARD LOGIC
+// ══════════════════════════════════════
+
+window.loadDashAll=async()=>{
+  loadDashStats(); loadDashSettings(); loadDashServices(); loadDashPortfolio(); loadDashOrders(); loadDashMessages(); loadDashSocials();
+};
+
+async function loadDashStats(){
+  try{
+    const [o,m,s,p]=await Promise.all([getDocs(collection(db,'orders')),getDocs(collection(db,'messages')),getDocs(collection(db,'services')),getDocs(collection(db,'portfolio'))]);
+    document.getElementById('statOrders').textContent=o.size;
+    document.getElementById('statMessages').textContent=m.size;
+    document.getElementById('statServices').textContent=s.size;
+    document.getElementById('statPortfolio').textContent=p.size;
+    let rows=[]; o.forEach(d=>rows.push({id:d.id,...d.data()})); rows=rows.slice(0,5);
+    const t=document.getElementById('recentOrdersTable');
+    if(rows.length===0){t.innerHTML='<tr><td colspan="5" style="text-align:center;padding:30px;color:var(--gray)">No orders yet</td></tr>';return;}
+    t.innerHTML=`<thead><tr><th>Client</th><th>Service</th><th>Email</th><th>Date</th><th>Status</th></tr></thead>`+rows.map(r=>`<tr><td><strong>${r.name||'—'}</strong></td><td>${r.service||'—'}</td><td>${r.email||'—'}</td><td>${r.date?.toDate?.()?.toLocaleDateString()||'—'}</td><td><span class="status-badge status-new">New</span></td></tr>`).join('');
+  }catch(e){}
+}
+
+async function loadDashSettings(){
+  try{
+    const snap=await getDoc(doc(db,'settings','main'));
+    if(snap.exists()){
+      const s=snap.data();
+      if(s.bizName) document.getElementById('setBizName').value=s.bizName;
+      if(s.tagline) document.getElementById('setTagline').value=s.tagline;
+      if(s.whatsapp) document.getElementById('setWhatsapp').value=s.whatsapp;
+      if(s.email) document.getElementById('setEmail').value=s.email;
+      if(s.location) document.getElementById('setLocation').value=s.location;
+      if(s.hours) document.getElementById('setHours').value=s.hours;
+      if(s.heroImg) document.getElementById('setHeroImg').value=s.heroImg;
+      if(s.colorBlue){document.getElementById('colorBlue').value=s.colorBlue; updateSwatch('blue',s.colorBlue);}
+      if(s.colorGreen){document.getElementById('colorGreen').value=s.colorGreen; updateSwatch('green',s.colorGreen);}
+    }
+  }catch(e){}
+}
+
+window.saveSettings=async()=>{
+  try{
+    await setDoc(doc(db,'settings','main'),{
+      bizName:document.getElementById('setBizName').value,
+      tagline:document.getElementById('setTagline').value,
+      whatsapp:document.getElementById('setWhatsapp').value,
+      email:document.getElementById('setEmail').value,
+      location:document.getElementById('setLocation').value,
+      hours:document.getElementById('setHours').value,
+      heroImg:document.getElementById('setHeroImg').value,
+      colorBlue:document.getElementById('colorBlue').value,
+      colorGreen:document.getElementById('colorGreen').value,
+    });
+    showToast('Settings saved ✓','success');
+  }catch(e){showToast('Failed to save','error');}
+};
+
+// ── DASH SERVICES ──
+const EMOJIS=['🎨','🖌','✏️','📐','🖨','💻','📷','📦','🗂','🌐','⭐','💡','🔥','✦','🏆','💎','🚀','🎯','📱','🎭'];
+let editingServiceId=null;
+
+async function loadDashServices(){
+  const list=document.getElementById('servicesList');
+  try{
+    const snap=await getDocs(collection(db,'services'));
+    let services=[]; snap.forEach(d=>services.push({id:d.id,...d.data()}));
+    if(services.length===0){ for(const s of defaultServices) await addDoc(collection(db,'services'),s); return loadDashServices(); }
+    document.getElementById('statServices').textContent=services.length;
+    list.innerHTML=services.map(s=>`<div class="service-item"><div class="service-item-icon">${s.icon||'✦'}</div><div class="service-item-info"><div class="service-item-name">${s.name}</div><div class="service-item-desc">${s.desc||''}</div></div><div class="service-item-actions"><button class="dbtn dbtn-secondary dbtn-sm" onclick="editService('${s.id}','${eq(s.icon)}','${eq(s.name)}','${eq(s.desc||'')}')">Edit</button><button class="dbtn dbtn-danger dbtn-sm" onclick="deleteService('${s.id}')">Delete</button></div></div>`).join('');
+  }catch(e){list.innerHTML='<div class="empty-state"><p>Connect Firebase to manage services</p></div>';}
+}
+
+window.openServiceModal=(id,icon,name,desc)=>{
+  editingServiceId=id||null;
+  document.getElementById('serviceModalTitle').textContent=id?'Edit Service':'Add Service';
+  document.getElementById('serviceIcon').value=icon||'';
+  document.getElementById('serviceName').value=name||'';
+  document.getElementById('serviceDesc').value=desc||'';
+  document.getElementById('serviceEmojiGrid').innerHTML=EMOJIS.map(e=>`<div class="emoji-opt ${e===(icon||'')?'selected':''}" onclick="pickEmoji('${e}')">${e}</div>`).join('');
+  openModal('serviceModal');
+};
+window.editService=window.openServiceModal;
+window.pickEmoji=e=>{document.getElementById('serviceIcon').value=e;document.querySelectorAll('.emoji-opt').forEach(el=>el.classList.toggle('selected',el.textContent===e));};
+window.saveService=async()=>{
+  const name=document.getElementById('serviceName').value.trim();
+  if(!name){showToast('Name required','error');return;}
+  const data={icon:document.getElementById('serviceIcon').value||'✦',name,desc:document.getElementById('serviceDesc').value.trim()};
+  try{
+    if(editingServiceId) await setDoc(doc(db,'services',editingServiceId),data);
+    else await addDoc(collection(db,'services'),data);
+    closeModal('serviceModal'); loadDashServices(); showToast('Service saved ✓','success');
+  }catch(e){showToast('Failed','error');}
+};
+window.deleteService=async id=>{
+  if(!confirm('Delete this service?'))return;
+  try{await deleteDoc(doc(db,'services',id));loadDashServices();showToast('Deleted','success');}catch(e){showToast('Failed','error');}
+};
+
+// ── DASH PORTFOLIO ──
+let editingPortId=null;
+async function loadDashPortfolio(){
+  const grid=document.getElementById('portfolioAdminGrid');
+  try{
+    const snap=await getDocs(collection(db,'portfolio'));
+    let items=[]; snap.forEach(d=>items.push({id:d.id,...d.data()}));
+    document.getElementById('statPortfolio').textContent=items.length;
+    if(items.length===0){grid.innerHTML='<div class="empty-state" style="grid-column:1/-1"><div class="empty-state-icon">🖼</div><h3>No projects yet</h3><p>Add your first portfolio item</p></div>';return;}
+    grid.innerHTML=items.map(i=>`<div class="portfolio-admin-item">${i.mediaUrl?`<img src="${i.mediaUrl}" class="portfolio-admin-thumb" loading="lazy"/>`:`<div class="portfolio-admin-placeholder">🖼</div>`}<div class="portfolio-admin-info"><div class="portfolio-admin-title">${i.title}</div><div class="portfolio-admin-cat">${i.category||''}</div><div class="portfolio-admin-actions"><button class="dbtn dbtn-secondary dbtn-sm" onclick="editPortfolio('${i.id}','${eq(i.title)}','${eq(i.category||'')}','${eq(i.mediaUrl||'')}','${eq(i.desc||'')}','${i.mediaType||'image'}')">Edit</button><button class="dbtn dbtn-danger dbtn-sm" onclick="deletePortfolio('${i.id}')">✕</button></div></div></div>`).join('');
+  }catch(e){grid.innerHTML='<div class="empty-state" style="grid-column:1/-1"><p>Connect Firebase to manage portfolio</p></div>';}
+}
+window.openPortfolioModal=()=>{
+  editingPortId=null;
+  document.getElementById('portfolioModalTitle').textContent='Add Portfolio Project';
+  ['portTitle','portUrl','portDesc'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('portCat').value=''; document.getElementById('portMediaType').value='image';
+  openModal('portfolioModal');
+};
+window.editPortfolio=(id,title,cat,url,desc,mediaType)=>{
+  editingPortId=id;
+  document.getElementById('portfolioModalTitle').textContent='Edit Project';
+  document.getElementById('portTitle').value=title; document.getElementById('portCat').value=cat;
+  document.getElementById('portUrl').value=url; document.getElementById('portDesc').value=desc;
+  document.getElementById('portMediaType').value=mediaType||'image';
+  openModal('portfolioModal');
+};
+window.savePortfolio=async()=>{
+  const title=document.getElementById('portTitle').value.trim();
+  const category=document.getElementById('portCat').value;
+  if(!title||!category){showToast('Title and category required','error');return;}
+  const data={title,category,mediaUrl:document.getElementById('portUrl').value.trim(),desc:document.getElementById('portDesc').value.trim(),mediaType:document.getElementById('portMediaType').value};
+  try{
+    if(editingPortId) await setDoc(doc(db,'portfolio',editingPortId),data);
+    else await addDoc(collection(db,'portfolio'),data);
+    closeModal('portfolioModal'); loadDashPortfolio(); showToast('Portfolio saved ✓','success');
+  }catch(e){showToast('Failed','error');}
+};
+window.deletePortfolio=async id=>{
+  if(!confirm('Delete this project?'))return;
+  try{await deleteDoc(doc(db,'portfolio',id));loadDashPortfolio();showToast('Deleted','success');}catch(e){showToast('Failed','error');}
+};
+
+// ── DASH ORDERS ──
+async function loadDashOrders(){
+  const tbody=document.getElementById('ordersBody');
+  try{
+    const snap=await getDocs(collection(db,'orders'));
+    let rows=[]; snap.forEach(d=>rows.push({id:d.id,...d.data()}));
+    document.getElementById('statOrders').textContent=rows.length;
+    if(rows.length>0){document.getElementById('orderBadge').style.display='inline';document.getElementById('orderBadge').textContent=rows.length;}
+    if(rows.length===0){tbody.innerHTML='<tr><td colspan="6" style="text-align:center;padding:40px;color:var(--gray)">No orders yet</td></tr>';return;}
+    tbody.innerHTML=rows.map(r=>`<tr><td><strong>${r.name||'—'}</strong><br/><small>${r.phone||''}</small></td><td>${r.service||'—'}</td><td style="max-width:200px;font-size:13px">${r.details||'—'}</td><td>${r.date?.toDate?.()?.toLocaleDateString()||'—'}</td><td><span class="status-badge status-new">New</span></td><td><a href="mailto:${r.email}" class="dbtn dbtn-secondary dbtn-sm">Reply</a></td></tr>`).join('');
+  }catch(e){tbody.innerHTML='<tr><td colspan="6" style="text-align:center;padding:40px;color:var(--gray)">Connect Firebase to view orders</td></tr>';}
+}
+
+// ── DASH MESSAGES ──
+async function loadDashMessages(){
+  const tbody=document.getElementById('messagesBody');
+  try{
+    const snap=await getDocs(collection(db,'messages'));
+    let rows=[]; snap.forEach(d=>rows.push({id:d.id,...d.data()}));
+    document.getElementById('statMessages').textContent=rows.length;
+    if(rows.length>0){document.getElementById('msgBadge').style.display='inline';document.getElementById('msgBadge').textContent=rows.length;}
+    if(rows.length===0){tbody.innerHTML='<tr><td colspan="5" style="text-align:center;padding:40px;color:var(--gray)">No messages yet</td></tr>';return;}
+    tbody.innerHTML=rows.map(r=>`<tr><td><strong>${r.name||'—'}</strong></td><td>${r.email||'—'}</td><td style="max-width:260px;font-size:13px">${r.message||'—'}</td><td>${r.date?.toDate?.()?.toLocaleDateString()||'—'}</td><td><a href="mailto:${r.email}?subject=Re: Your message to Grafix Studios" class="dbtn dbtn-primary dbtn-sm">Reply</a></td></tr>`).join('');
+  }catch(e){tbody.innerHTML='<tr><td colspan="5" style="text-align:center;padding:40px;color:var(--gray)">Connect Firebase to view messages</td></tr>';}
+}
+
+// ── DASH SOCIALS ──
+async function loadDashSocials(){
+  const list=document.getElementById('socialsList');
+  try{
+    const snap=await getDocs(collection(db,'socials'));
+    let items=[]; snap.forEach(d=>items.push({id:d.id,...d.data()}));
+    if(items.length===0){list.innerHTML='<div class="empty-state"><div class="empty-state-icon">📱</div><h3>No socials yet</h3><p>Add your social media profiles</p></div>';return;}
+    list.innerHTML=items.map(s=>`<div class="social-admin-item"><div class="social-admin-icon">${s.icon||'🔗'}</div><div class="social-admin-info"><div class="social-admin-platform">${s.platform}</div><div class="social-admin-url">${s.url}</div></div><div style="display:flex;gap:8px"><a href="${s.url}" target="_blank" class="dbtn dbtn-secondary dbtn-sm">Visit</a><button class="dbtn dbtn-danger dbtn-sm" onclick="deleteSocial('${s.id}')">Delete</button></div></div>`).join('');
+  }catch(e){}
+}
+window.openSocialModal=()=>{
+  document.getElementById('socialPlatform').value=''; document.getElementById('socialIcon').value=''; document.getElementById('socialUrl').value='';
+  openModal('socialModal');
+};
+window.fillSocialIcon=()=>{
+  const sel=document.getElementById('socialPlatform');
+  document.getElementById('socialIcon').value=sel.options[sel.selectedIndex]?.dataset?.icon||'';
+};
+window.saveSocial=async()=>{
+  const platform=document.getElementById('socialPlatform').value;
+  const url=document.getElementById('socialUrl').value.trim();
+  if(!platform||!url){showToast('Platform and URL required','error');return;}
+  try{await addDoc(collection(db,'socials'),{platform,icon:document.getElementById('socialIcon').value,url});closeModal('socialModal');loadDashSocials();showToast('Social added ✓','success');}
+  catch(e){showToast('Failed','error');}
+};
+window.deleteSocial=async id=>{
+  if(!confirm('Remove this social?'))return;
+  try{await deleteDoc(doc(db,'socials',id));loadDashSocials();showToast('Removed','success');}catch(e){showToast('Failed','error');}
+};
+
+function eq(s){return String(s).replace(/'/g,"\\'").replace(/\n/g,' ');}
+window.eq=eq;
+</script>
+
+<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js"></script>
+<script>
+// ════════════════════════════════════
+// PAGE NAVIGATION
+// ════════════════════════════════════
+window.showPage=page=>{
+  document.querySelectorAll('#sitePage,#dashPage,#loginPage').forEach(p=>p.classList.remove('active'));
+  document.getElementById(page).classList.add('active');
+  window.scrollTo(0,0);
+};
+
+window.goToDash=()=>{
+  const auth=window._firebaseAuth;
+  showPage('loginPage');
+};
+
+// Check URL hash on load
+if(location.hash==='#dashboard') showPage('loginPage');
+
+// ════════════════════════════════════
+// SITE NAV
+// ════════════════════════════════════
+window.addEventListener('scroll',()=>{
+  document.getElementById('siteNav').classList.toggle('scrolled',window.scrollY>60);
+});
+document.getElementById('hamburger').addEventListener('click',()=>document.getElementById('mobileMenu').classList.add('open'));
+document.getElementById('mobileClose').addEventListener('click',()=>document.getElementById('mobileMenu').classList.remove('open'));
+window.closeMobile=()=>document.getElementById('mobileMenu').classList.remove('open');
+
+// ════════════════════════════════════
+// AUTH FLOW
+// ════════════════════════════════════
+window.doLogin=async()=>{
+  // Calls into firebase module — handled above via window.doLogin override
+  // This is the fallback before module loads
+};
+
+// ════════════════════════════════════
+// DASHBOARD — TAB SWITCHING
+// ════════════════════════════════════
+const tabTitles={overview:'Overview',settings:'Site Settings',services:'Services',portfolio:'Portfolio',socials:'Social Media',orders:'Orders',messages:'Messages',setup:'Setup Guide'};
+const tabSubs={overview:'Your dashboard at a glance',settings:'Manage your site content and branding',services:'Add, edit, or remove your services',portfolio:'Showcase your best work',socials:'Manage your social media links',orders:'View and manage client orders',messages:'Respond to client messages',setup:'Step-by-step setup instructions'};
+
+window.showTab=tab=>{
+  document.querySelectorAll('.tab-panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.dash-nav-item').forEach(n=>n.classList.remove('active'));
+  document.getElementById('tab-'+tab).classList.add('active');
+  document.querySelector(`[onclick="showTab('${tab}')"]`).classList.add('active');
+  document.getElementById('topbarTitle').textContent=tabTitles[tab]||tab;
+  document.getElementById('topbarSub').textContent=tabSubs[tab]||'';
+};
+
+// ════════════════════════════════════
+// AUTH BRIDGE — when login btn clicked
+// ════════════════════════════════════
+document.querySelector('.login-btn').addEventListener('click',async()=>{
+  if(window.doLogin) await window.doLogin();
+});
+
+// Watch for successful login
+const authCheck=setInterval(()=>{
+  // Module sets _db when ready; we check via a custom event
+},500);
+
+document.addEventListener('grafixAuthSuccess',()=>{
+  showPage('dashPage');
+  if(window.loadDashAll) window.loadDashAll();
+});
+
+// Override doLogin to dispatch event on success
+const _origLogin=window.doLogin;
+window.doLogin=async()=>{
+  const email=document.getElementById('loginEmail').value;
+  const pass=document.getElementById('loginPass').value;
+  try{
+    // Will be overridden by module version — this ensures the event fires
+    await _origLogin?.();
+  }catch(e){}
+};
+
+// The module version fires after auth state changes — we hook into that
+// by watching for dashPage becoming active after login attempt
+const loginBtn=document.querySelector('.login-btn');
+loginBtn.addEventListener('click',()=>{
+  setTimeout(()=>{
+    if(document.getElementById('dashPage').classList.contains('active')){
+      if(window.loadDashAll) window.loadDashAll();
+    }
+  },1500);
+});
+
+// ════════════════════════════════════
+// MODALS
+// ════════════════════════════════════
+window.openModal=id=>document.getElementById(id).classList.add('open');
+window.closeModal=id=>document.getElementById(id).classList.remove('open');
+document.querySelectorAll('.modal-overlay').forEach(m=>{
+  m.addEventListener('click',e=>{ if(e.target===m) m.classList.remove('open'); });
+});
+
+// ════════════════════════════════════
+// COLOR SWATCHES
+// ════════════════════════════════════
+window.updateSwatch=(key,val)=>{
+  document.getElementById('swatch-'+key).style.background=val;
+  document.getElementById('color'+key[0].toUpperCase()+key.slice(1)+'Val').textContent=val;
+};
+
+// ════════════════════════════════════
+// SCROLL REVEAL
+// ════════════════════════════════════
+function observeReveal(){
+  const obs=new IntersectionObserver(entries=>{
+    entries.forEach(e=>{ if(e.isIntersecting){e.target.classList.add('visible');obs.unobserve(e.target);} });
+  },{threshold:0.1});
+  document.querySelectorAll('.reveal').forEach(el=>obs.observe(el));
+}
+window.observeReveal=observeReveal;
+observeReveal();
+
+// ════════════════════════════════════
+// TOAST
+// ════════════════════════════════════
+function showToast(msg,type='success'){
+  const t=document.getElementById('toast');
+  t.textContent=(type==='success'?'✓ ':'✕ ')+msg;
+  t.className=`toast ${type} show`;
+  setTimeout(()=>t.classList.remove('show'),4000);
+}
+window.showToast=showToast;
+</script>
+
+<!-- AUTH FIX: Ensure dashboard loads after login -->
+<script type="module">
+import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut }
+  from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+import { getApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+
+const auth = getAuth(getApp());
+
+window.doLogin = async () => {
+  const email = document.getElementById('loginEmail').value;
+  const pass = document.getElementById('loginPass').value;
+  document.getElementById('loginError').style.display = 'none';
+  try {
+    await signInWithEmailAndPassword(auth, email, pass);
+  } catch(e) {
+    document.getElementById('loginError').style.display = 'block';
+  }
+};
+
+window.doLogout = async () => {
+  await signOut(auth);
+  window.showPage('sitePage');
+};
+
+onAuthStateChanged(auth, user => {
+  if (user) {
+    window.showPage('dashPage');
+    if (window.loadDashAll) window.loadDashAll();
+  }
+});
+</script>
+</body>
+</html>
